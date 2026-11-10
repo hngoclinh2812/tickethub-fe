@@ -19,7 +19,8 @@ export type Order = {
 
 export type Instance = { instanceId: string; az: string }
 
-const USE_MOCK = true
+// Bật mock bằng VITE_USE_MOCK=true (file .env.local khi dev, build arg khi build Docker)
+const USE_MOCK = import.meta.env.VITE_USE_MOCK === "true"
 const instances: Instance[] = [
   { instanceId: "i-0a1b", az: "ap-southeast-1a" },
   { instanceId: "i-0e4f", az: "ap-southeast-1b" },

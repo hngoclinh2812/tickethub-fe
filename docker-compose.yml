@@ -1,14 +1,28 @@
 # Chạy FE đã build bằng Nginx (giống image deploy lên AWS).
-# BE chạy riêng trên máy ở cổng 8080 (xem repo backend).
+#
+# Cần chạy compose của tickethub-service TRƯỚC (nó tạo mạng "tickethub-net"):
+#   cd ../tickethub-service && docker compose --profile app up -d --build
+#   cd ../tickethub-fe      && docker compose up -d --build
+#
+# Nếu BE chạy bằng mvnw trên máy (không trong Docker):
+#   BACKEND_URL=http://host.docker.internal:8080 docker compose up -d
 services:
   frontend:
-    build: .
+    build:
+      context: .
+      args:
+        VITE_USE_MOCK: ${VITE_USE_MOCK:-false}
     image: tickethub-fe:latest
     container_name: tickethub-fe
     ports:
       - "3000:80"
     environment:
-      BACKEND_URL: ${BACKEND_URL:-http://host.docker.internal:8080}
+      BACKEND_URL: ${BACKEND_URL:-http://backend:8080}
     extra_hosts:
       - "host.docker.internal:host-gateway"
     restart: unless-stopped
+
+networks:
+  default:
+    name: tickethub-net
+    external: true

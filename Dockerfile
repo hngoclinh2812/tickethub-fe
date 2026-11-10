@@ -6,6 +6,9 @@ RUN corepack enable
 COPY package.json pnpm-lock.yaml ./
 RUN pnpm install --frozen-lockfile
 COPY . .
+# Vite nhúng biến VITE_* vào bundle lúc build
+ARG VITE_USE_MOCK=false
+ENV VITE_USE_MOCK=$VITE_USE_MOCK
 RUN pnpm build
 
 # ---- Serve ----
