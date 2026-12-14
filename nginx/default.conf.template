@@ -4,8 +4,17 @@ server {
     root /usr/share/nginx/html;
     index index.html;
 
-    # Local: chuyển /api sang BE. Trên AWS, ALB đã định tuyến /api/* sang BE
+    # Local: chuyển /api/auth sang auth-service, /api còn lại sang order service.
+    # Trên AWS, ALB đã định tuyến /api/auth/* và /api/* sang đúng service
     # nên request /api không bao giờ tới container này.
+    # Nginx chọn location có prefix dài nhất, nên /api/auth/ thắng /api/.
+    location /api/auth/ {
+        proxy_pass ${AUTH_URL};
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+
     location /api/ {
         proxy_pass ${BACKEND_URL};
         proxy_set_header Host $host;
